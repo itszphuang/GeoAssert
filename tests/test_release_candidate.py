@@ -13,7 +13,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "eval"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
-from audit_release import Audit, allowed_path, check_lock, walk_json
+from audit_release import Audit, allowed_path, check_lock, video_tags, walk_json
 from check_frozen import CRLF, pinned
 from check_readme import claims
 from nine.disclosure import (
@@ -163,6 +163,32 @@ def test_detect_sensitive_data_in_runtime_assets():
             b'{"packages":{"a":{"resolved":"https://example.invalid/x"}}}',
             "package-lock.json",
         )
+
+
+def test_ffprobe_empty_vendor_is_specific_to_mp4_video(monkeypatch):
+    stream = {"codec_type": "video", "tags": {"language": "und"}}
+    probe = {"format": {}, "streams": [stream]}
+    monkeypatch.setattr(
+        "audit_release.subprocess.check_output", lambda cmd: json.dumps(probe).encode()
+    )
+    film = Path("clip.mp4")
+    assert video_tags(film) == ["language"]
+    stream["tags"]["vendor_id"] = "[0][0][0][0]"
+    assert video_tags(film) == ["language", "vendor_id"]
+    with pytest.raises(ValueError, match="unreviewed media metadata"):
+        video_tags(Path("clip.webm"))
+    probe["format"]["tags"] = {"vendor_id": stream["tags"].pop("vendor_id")}
+    with pytest.raises(ValueError, match="unreviewed media metadata"):
+        video_tags(film)
+    probe["format"].clear()
+    for key, value in [
+        ("vendor_id", "[0][0][0][1]"),
+        ("vendor_id", "ACME"),
+        ("artist", "[0][0][0][0]"),
+    ]:
+        stream["tags"] = {key: value}
+        with pytest.raises(ValueError, match="unreviewed media metadata"):
+            video_tags(film)
 
 
 def test_provenance_and_manual_gate():

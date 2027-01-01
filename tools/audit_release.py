@@ -330,8 +330,17 @@ def video_tags(path):
     for item in (data["format"], *data["streams"]):
         for key, value in item.get("tags", {}).items():
             key = key.lower()
+            # FFprobe 6 renders the empty MP4 sample-entry vendor as four
+            # zero bytes. FFprobe 8 omits the same field on these films.
+            empty_vendor = (
+                item is data["streams"][0]
+                and path.suffix == ".mp4"
+                and key == "vendor_id"
+                and value == "[0][0][0][0]"
+            )
             require(
-                key
+                empty_vendor
+                or key
                 in {
                     "encoder",
                     "language",
