@@ -1,0 +1,112 @@
+name: Offline verification
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      stage_pages:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      PYTHONUTF8: "1"
+      PYTHONNOUSERSITE: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      CI: "true"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.22.0"
+          package-manager-cache: false
+      - name: Verify clean checkout and historical bytes
+        run: |
+          python tools/check_frozen.py --index
+          python tools/versioning.py
+      - name: Install Linux runtime libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgl1 libglu1-mesa libxrender1 libxcursor1 libxft2 libxinerama1 libseccomp2 ffmpeg
+      - name: Install editable package
+        run: python -m pip install -e ".[dev,studio,eval]"
+      - name: Test and recompute both public ledgers
+        run: |
+          python -m pytest -q
+          python eval/run_mini_eval.py --verify
+          python eval/run_nine.py --verify
+          python tools/check_readme.py
+      - run: npm ci --no-audit --no-fund
+        working-directory: web
+      - name: Generate and typecheck web contracts
+        working-directory: web
+        run: |
+          npm run types
+          npm run typecheck
+          git diff --exit-code -- src/types
+      - name: Build both entry points at both roots
+        working-directory: web
+        run: |
+          npm run build
+          npm run local
+      - name: Check editable install and bundled data
+        run: python -I tools/check_install.py --kind editable
+      - name: Install test browser
+        working-directory: web
+        run: npx --no-install playwright install chromium
+      - name: Browser interaction and accessibility
+        working-directory: web
+        run: |
+          npm test
+          node scripts/view.mjs
+          node scripts/plot-audit.mjs
+      - name: Build candidate from the checked-out SHA
+        run: python tools/release_candidate.py --commit "${{ github.sha }}" --out "${{ runner.temp }}/verified" --receipt "${{ runner.temp }}/site.json"
+      - name: Validate all packages outside the checkout
+        run: python tools/test_packages.py --dist "${{ runner.temp }}/verified" --workspace "${{ runner.temp }}/fresh"
+      - name: Inspect source, history, media and packages
+        run: python tools/audit_release.py --history ${{ runner.os == 'Linux' && '--strict-media' || '' }} --dist "${{ runner.temp }}/verified" --report "${{ runner.temp }}/audit.json"
+      - name: Bind verified Pages bytes to this run
+        run: python tools/check_pages.py --commit "${{ github.sha }}" --dist "${{ runner.temp }}/verified" --receipt "${{ runner.temp }}/site.json"
+      - name: Keep checksums and provenance
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verification-${{ github.sha }}-${{ matrix.os }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/verified/SHA256SUMS.txt
+            ${{ runner.temp }}/site.json
+            ${{ runner.temp }}/audit.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Keep the verified Linux ZIP for the acceptance gate
+        if: runner.os == 'Linux' && inputs.stage_pages && github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: checked-site-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/verified/geoassert-pages-0.3.0.zip
+            ${{ runner.temp }}/site.json
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7

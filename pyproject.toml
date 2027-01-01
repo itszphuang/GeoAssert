@@ -1,14 +1,18 @@
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "geoassert"
-version = "0.1.0"
-description = "Executable geometric assertions for generated CadQuery programs"
+version = "0.3.0"
+license = "LicenseRef-MITNC-1.0"
+license-files = ["LICENSE"]
+description = "Execution-grounded geometric verification and repair for LLM-generated CadQuery programs"
 readme = "README.md"
 requires-python = ">=3.11,<3.12"
 dependencies = [
+  "jsonschema>=4.23,<5",
+  "pywin32>=306; sys_platform == 'win32'",
   "cadquery>=2.6,<2.8",
   "numpy>=1.26,<3",
   "rtree>=1.2,<2",
@@ -18,7 +22,15 @@ dependencies = [
 
 [project.optional-dependencies]
 benchmark = ["huggingface-hub>=0.24,<2"]
-dev = ["pytest>=8,<10"]
+studio = ["fastapi>=0.115,<1", "uvicorn>=0.32,<1"]
+eval = ["httpx>=0.27,<1"]
+dev = ["pytest>=8,<10", "httpx>=0.27,<1", "ruff>=0.9", "build>=1.2", "PyYAML>=6,<7"]
+
+[project.scripts]
+geoassert = "geoassert.cli:main"
+
+[tool.setuptools.package-data]
+geoassert = ["resources/**/*"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

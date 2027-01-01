@@ -129,10 +129,7 @@ def _vlm_template(validity_kind: str, detail: str) -> str:
 # =====================================================================
 
 def _final_ok_shape(report):
-    for snap in reversed(report.snapshots):
-        if snap.ok and snap.shape is not None:
-            return snap.shape
-    return None
+    return report.terminal.shape if report.terminal and report.terminal.ok else None
 
 
 def _do_evaluate(injected_code: str, gold_code: str, cot: str,
@@ -631,14 +628,14 @@ def smoke() -> None:
     rows = [{"source_id": "demo", "error_class": "boolean_flip", "injected_code": BUGGY_CODE,
              "gold_code": FIXED_CODE, "cot": synth.cot, "injected_step_index": 2,
              "validity_kind": "topology", "geo_detail": "x"}]
-    import tempfile
-    tmp = Path(tempfile.gettempdir()) / "t6_smoke_bench.jsonl"
+    from uuid import uuid4
+    tmp = ROOT / "benchmark" / "generated" / f"smoke-{uuid4().hex}.jsonl"
+    tmp.parent.mkdir(parents=True, exist_ok=True)
     meta = build_augment(rows, n_points=512, step_timeout=DEFAULT_STEP_TIMEOUT,
                          wall_timeout=DEFAULT_WALL_TIMEOUT, out_path=tmp, progress=False)
     out = [json.loads(l) for l in tmp.read_text(encoding="utf-8").splitlines() if l.strip()]
     assert len(out) == 1 and set(out[0]["feedback"]) == {"none", "exec", "cd", "vlm", "assert"}
     assert meta["n_samples"] == 1 and "feedback_stats" in meta
-    tmp.unlink(missing_ok=True)
     print(f"  [PASS] minimal augmentation (n_samples={meta['n_samples']})")
 
     print("\nBenchmark builder smoke tests passed.")

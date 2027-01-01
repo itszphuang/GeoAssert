@@ -1,0 +1,702 @@
+/* Axes and the lookup table share the same selected model. */
+.plotGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(386px, 1fr);
+  --official: #365695;
+  --market: #08715c;
+}
+.scatter {
+  min-width: 0;
+  padding: 24px 29px 18px;
+  display: flex;
+  flex-direction: column;
+}
+.scatter figcaption,
+.plotReadout,
+.plotLegend,
+.plotLegend span,
+.unplotted {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.scatter figcaption {
+  justify-content: space-between;
+  gap: 4px 9px;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.028em;
+}
+.scatter figcaption div > span {
+  color: var(--muted);
+  font-weight: 460;
+}
+.scatter .domain {
+  border: 1px solid #c2ccd3;
+  color: var(--body);
+  font-size: 12px;
+  min-height: 38px;
+  padding-inline: 11px;
+}
+.scatter .domain[aria-pressed='true'] {
+  background: var(--band);
+  border-color: var(--muted);
+}
+.plotReadout {
+  margin-top: 12px;
+  gap: 8px 16px;
+  min-height: 28px;
+  font-size: 14px;
+  color: var(--body);
+}
+.plotReadout b {
+  font-weight: 630;
+  color: var(--ink);
+}
+.plotReadout span {
+  font-variant-numeric: tabular-nums;
+}
+.plotReadout span + span {
+  font-family: var(--mono);
+  font-size: 0.94em;
+}
+.plotLegend {
+  margin-top: 12px;
+  gap: 10px 19px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.plotLegend span {
+  gap: 7px;
+}
+.keyDot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+}
+.keyDot.openai,
+.openai > i {
+  border-radius: 50%;
+  background: var(--official);
+}
+.keyDot.bailian,
+.bailian > i {
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: var(--market);
+}
+.keyDot.bailian {
+  width: 9px;
+  height: 9px;
+  margin: 0 1px;
+}
+.graph {
+  position: relative;
+  width: auto;
+  isolation: isolate;
+  margin: 24px 24px 62px 53px;
+  min-height: 258px;
+  flex: 1 0 258px;
+  background: linear-gradient(180deg, #f6f9fa 0%, #fff 100%);
+  box-shadow: inset 1px -1px #c0ced6;
+}
+.graphH,
+.graphV,
+.axisTitle {
+  position: absolute;
+  pointer-events: none;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.graphH {
+  width: 100%;
+  height: 0;
+  border-top: 1px solid #d6e0e6;
+}
+.graphH span {
+  position: absolute;
+  top: -1px;
+  right: calc(100% + 12px);
+  transform: translateY(-50%);
+}
+.graphV {
+  height: 100%;
+  width: 0;
+  border-left: 1px dashed #d9e0e5;
+  top: 0;
+}
+.graphV.minor {
+  border-left: 1px solid #e8edf2;
+}
+.graphV span {
+  position: absolute;
+  top: calc(100% + 13px);
+  transform: translateX(-50%);
+}
+.axisTitle {
+  top: calc(100% + 42px);
+  width: 100%;
+  text-align: center;
+  color: var(--body);
+  font-weight: 540;
+}
+.plotLines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.plotLines line {
+  stroke: #748894;
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+.plotLines line.lit {
+  stroke: var(--ink);
+  stroke-width: 1.65;
+}
+.plotLines .sight {
+  stroke: #667783;
+  stroke-dasharray: 4 4;
+  stroke-width: 1.1;
+  fill: none;
+}
+.graph button.point {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 50%;
+  --mark: var(--market);
+}
+.graph button.openai {
+  --mark: var(--official);
+}
+.graph button.point:hover:not(:disabled) {
+  background: transparent;
+}
+.point > i {
+  display: grid;
+  place-items: center;
+  height: 13px;
+  width: 13px;
+  box-shadow: 0 0 0 1.8px #fff;
+  color: white;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 630;
+  transition: scale 0.14s ease;
+}
+.point.bailian > i {
+  height: 11px;
+  width: 11px;
+}
+.graph .point.coincident {
+  --mark: var(--ink);
+}
+.point.coincident > i {
+  height: 20px;
+  width: 20px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.graph .point.selected {
+  z-index: 2;
+  outline: 1.5px solid var(--mark);
+  outline-offset: -1px;
+}
+.graph .point.selected > i {
+  scale: 1.08;
+}
+.graph .point:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+  z-index: 3;
+}
+.point .pointName {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  font:
+    580 12px/19px Inter,
+    Arial,
+    sans-serif;
+  border-radius: 5px;
+  white-space: nowrap;
+  color: var(--mark);
+  background: white;
+  letter-spacing: -0.01em;
+}
+.graph[data-top-labels='true'] {
+  margin-top: 56px;
+}
+.graph .point[data-crowded='true'] {
+  pointer-events: none;
+}
+.graph .point[data-crowded='true'] i,
+.point .pointName {
+  pointer-events: auto;
+}
+.graph .point[data-crowded='true'] i {
+  box-shadow: none;
+}
+.graph .point[data-crowded='true'].selected {
+  outline: none;
+}
+.graph .point[data-crowded='true']:focus-visible .pointName {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.point.selected .pointName {
+  background: var(--mark);
+  color: white;
+}
+.emptyGraph {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+.unplotted {
+  border-top: 1px solid var(--rule);
+  margin-top: 15px;
+  padding-top: 10px;
+  gap: 6px 10px;
+}
+.unplotted > span {
+  font-size: 12px;
+  font-weight: 540;
+  color: var(--muted);
+}
+.unplotted button {
+  font-size: 12px;
+  color: var(--body);
+  border: 1px dashed #8996a4;
+  padding: 0 10px;
+  min-height: 38px;
+  gap: 5px;
+}
+.unplotted button b {
+  color: var(--ink);
+}
+.unplotted button[aria-pressed='true'] {
+  background: #f3f8fd;
+  border-style: solid;
+  border-color: var(--official);
+}
+.graphList {
+  padding: 16px 14px;
+  border-left: 1px solid var(--rule);
+  display: grid;
+  grid-template-rows: 34px repeat(9, minmax(44px, 1fr));
+}
+.graphList button,
+.legendHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 68px 100px;
+  align-items: center;
+  gap: 6px;
+  text-align: right;
+  width: 100%;
+  font-size: 13px;
+  padding: 0 12px;
+  font-weight: 480;
+  line-height: 1.34;
+}
+.graphList button {
+  border: 1px solid transparent;
+  color: var(--body);
+}
+.graphList button > span:first-child,
+.legendHead > span:first-child {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 10px;
+  font-weight: 560;
+}
+.graphList button > span:first-child {
+  color: var(--ink);
+}
+.graphList button > span:last-child {
+  font: 500 12px var(--mono);
+  white-space: nowrap;
+}
+.graphList button[data-focused='true'] {
+  background: #f3f6f8;
+}
+.graphList button[aria-pressed='true'] {
+  border-color: #b0cfc9;
+  background: #edf8f5;
+  color: #075c49;
+  font-weight: 610;
+}
+.graphList button[aria-pressed='true'] > span:first-child {
+  color: inherit;
+}
+.legendHead {
+  color: var(--muted);
+  font-size: 12px;
+}
+@media (max-width: 1100px) {
+  .plotGrid {
+    grid-template-columns: minmax(0, 1.3fr) minmax(346px, 1fr);
+  }
+  .scatter {
+    padding: 18px;
+  }
+  .graphList {
+    padding-inline: 7px;
+  }
+  .graphList button,
+  .legendHead {
+    padding-inline: 7px;
+    grid-template-columns: minmax(0, 1fr) 61px 90px;
+  }
+}
+@media (max-width: 900px) {
+  .plotGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .graphList {
+    border-top: 1px solid var(--rule);
+    border-left: none;
+    padding: 10px 14px;
+  }
+  .graphList button,
+  .legendHead {
+    grid-template-columns: minmax(0, 1fr) 16% 26%;
+  }
+}
+@media (max-width: 550px) {
+  .scatter {
+    padding: 14px 14px 12px;
+  }
+  .scatter figcaption {
+    font-size: 17px;
+  }
+  .scatter .domain {
+    font-size: 11px;
+    padding-inline: 8px;
+    min-height: 38px;
+  }
+  .plotReadout {
+    font-size: 12px;
+    gap: 3px 8px;
+    margin: 6px 0 0;
+  }
+  .plotReadout b {
+    width: 100%;
+    font-size: 14px;
+  }
+  .graph {
+    margin: 23px 16px 57px 36px;
+    min-height: 237px;
+    flex-basis: 237px;
+  }
+  .graphH span {
+    right: calc(100% + 7px);
+  }
+  .graphH,
+  .graphV,
+  .axisTitle {
+    font-size: 10.5px;
+  }
+  .graph button.point {
+    width: 21px;
+    height: 21px;
+  }
+  .graph button.point > i {
+    width: 10px;
+    height: 10px;
+    box-shadow: 0 0 0 1px #fff;
+  }
+  .graph button.coincident > i {
+    width: 17px;
+    height: 17px;
+  }
+  .graph .pointName {
+    font-size: 11px;
+  }
+  .plotLegend {
+    font-size: 11px;
+    gap: 7px 12px;
+  }
+  .plotLegend span {
+    gap: 5px;
+  }
+  .graphList {
+    padding: 8px 6px;
+  }
+  .graphList button,
+  .legendHead {
+    grid-template-columns: minmax(0, 1fr) 48px 76px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .graphList button > span:first-child {
+    gap: 7px;
+  }
+  .graphList button > span:last-child {
+    font-size: 11.5px;
+    letter-spacing: -0.04em;
+  }
+  .unplotted {
+    gap: 7px;
+    margin-top: 13px;
+  }
+  .unplotted > span {
+    width: 100%;
+  }
+  .unplotted button {
+    flex: 1 1 auto;
+    font-size: 11.5px;
+    padding: 0 5px;
+  }
+}
+@media (max-width: 365px) {
+  .scatter figcaption {
+    font-size: 15px;
+    gap: 6px;
+  }
+  .scatter .domain {
+    font-size: 11px;
+    padding-inline: 6px;
+  }
+  .scatter {
+    padding-inline: 10px;
+  }
+  .graph {
+    margin-inline: 33px 13px;
+  }
+}
+@media (forced-colors: active) {
+  .point > i,
+  .keyDot {
+    background: ButtonText;
+    forced-color-adjust: none;
+  }
+  .point.selected .pointName {
+    outline: 1px solid ButtonText;
+  }
+}
+
+/* The loss and win halves have the same scale and meet at zero. */
+.pairedBlocks {
+  border-block: 1px solid var(--rule);
+}
+.pairLine {
+  display: grid;
+  grid-template-columns: 108px minmax(200px, 1fr) 46px 86px 46px 122px;
+  gap: 20px;
+  align-items: center;
+  min-height: 55px;
+  font-size: 14px;
+  text-align: right;
+}
+.pairLine + .pairLine {
+  border-top: 1px solid var(--rule);
+}
+.pairLine > :first-child {
+  text-align: left;
+}
+.pairHeader {
+  color: var(--muted);
+  font-size: 13px;
+  min-height: 40px;
+}
+.pairLabels,
+.pairAxis {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.pairLabels > span:first-child {
+  color: var(--faultInk);
+}
+.pairLabels > span:last-child {
+  color: var(--pass);
+}
+.pairAxis > span {
+  width: 2.4ch;
+  text-align: center;
+  font: 560 14px var(--mono);
+}
+.pairTrack {
+  position: relative;
+  height: 9px;
+  flex: 1;
+  background: var(--band);
+  border-radius: 2px;
+}
+.pairTrack::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  bottom: -6px;
+  width: 1px;
+  background: var(--control);
+}
+.pairTrack i {
+  position: absolute;
+  height: 100%;
+  top: 0;
+}
+.pairTrack .losses {
+  right: 50%;
+  background: repeating-linear-gradient(120deg, #b94515 0 2px, #f87c50 2px 5px);
+  border-radius: 3px 0 0 3px;
+}
+.pairTrack .wins {
+  left: 50%;
+  background: var(--pass);
+  border-radius: 0 3px 3px 0;
+}
+.pairLine .inspectLoss {
+  color: var(--pass);
+  min-height: 40px;
+  font-size: 13px;
+  justify-self: end;
+  padding: 0 5px;
+}
+.pairLine .inspectLoss:hover {
+  text-decoration: underline;
+}
+.rangeValue {
+  display: grid;
+  gap: 6px;
+  justify-items: end;
+}
+.rangeAxis {
+  position: relative;
+  height: 2px;
+  background: var(--rule);
+  width: 96%;
+  margin: 0 4px 4px;
+}
+.rangeAxis i {
+  position: absolute;
+  height: 2px;
+  top: 0;
+  background: #657e94;
+}
+.rangeAxis b {
+  position: absolute;
+  top: 1px;
+  width: 6px;
+  height: 6px;
+  transform: translate(-50%, -50%);
+  background: #375e74;
+  border-radius: 50%;
+}
+.trialTable td:last-child .rangeAxis :is(i, b) {
+  background: var(--pass);
+}
+.benchPage .trialTable td:nth-child(5),
+.benchPage .trialTable td:nth-child(7) {
+  width: 25%;
+}
+.benchPage .trialTable td:nth-child(6) {
+  width: 17%;
+  white-space: nowrap;
+}
+.benchPage .trialTable tbody tr:nth-child(3n + 1) > * {
+  border-top: 1px solid #a3b2c0;
+}
+@media (max-width: 900px) {
+  .pairLine {
+    grid-template-columns: 80px minmax(136px, 1fr) 42px 80px 42px 111px;
+    gap: 11px;
+  }
+  .rangeAxis {
+    width: calc(100% - 10px);
+  }
+}
+@media (max-width: 730px) {
+  .pairLine {
+    grid-template-columns: 64px minmax(0, 1fr) 38px;
+    gap: 8px 12px;
+    font-size: 13px;
+    padding: 13px 0;
+    min-height: 0;
+    text-align: left;
+  }
+  .pairLine.pairHeader {
+    font-size: 12px;
+    padding: 10px 0;
+  }
+  .pairHeader > span:first-child {
+    font-size: 0;
+  }
+  .pairHeader > span:first-child::after {
+    content: 'Pair';
+    font-size: 12px;
+  }
+  .pairHeader > span:nth-child(3),
+  .pairHeader > span:nth-child(4) {
+    display: none;
+  }
+  .pairHeader > span:last-child,
+  .pairLine strong {
+    grid-column: 3;
+    grid-row: 1;
+    text-align: right;
+  }
+  .pairTies {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .pairUnresolved {
+    grid-column: 2/-1;
+    grid-row: 2;
+  }
+  .pairTies,
+  .pairUnresolved {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .pairTies .benchSr,
+  .pairUnresolved .benchSr {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    clip-path: none;
+  }
+  .pairLine .inspectLoss {
+    grid-column: 2/-1;
+    grid-row: 2;
+    justify-self: end;
+    font-size: 12px;
+    padding-inline: 0;
+    z-index: 1;
+  }
+  .pairLine .pairAxis {
+    gap: 5px;
+  }
+  .pairAxis > span {
+    font-size: 13px;
+  }
+}
+@media (max-width: 365px) {
+  .pairLine {
+    grid-template-columns: 50px 1fr 27px;
+    gap: 8px;
+  }
+  .pairLine .inspectLoss {
+    font-size: 11.5px;
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "2.0"
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,96}$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "direction_error",
+              "topology_hole",
+              "dimension_drift",
+              "fillet_crash",
+              "symmetry_violation",
+              "compound_multi_round",
+              "custom"
+            ]
+          },
+          "trace_url": {
+            "type": "string",
+            "pattern": "^(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\\.(?:glb|json|webp|step)$"
+          },
+          "poster_url": {
+            "type": "string",
+            "pattern": "^(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\\.(?:glb|json|webp|step)$"
+          },
+          "after_url": {
+            "type": "string",
+            "pattern": "^(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\\.(?:glb|json|webp|step)$"
+          },
+          "finding": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "FAIL",
+              "EXEC_ERROR",
+              "UNVERIFIED"
+            ]
+          },
+          "selected_round": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "before": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "required": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "passed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "failed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "skipped": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "required",
+              "passed",
+              "failed",
+              "skipped"
+            ]
+          },
+          "after": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "required": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "passed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "failed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "skipped": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "required",
+              "passed",
+              "failed",
+              "skipped"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "category",
+          "trace_url",
+          "poster_url",
+          "after_url",
+          "finding",
+          "source",
+          "verdict",
+          "selected_round",
+          "before",
+          "after"
+        ]
+      },
+      "minItems": 6,
+      "maxItems": 6
+    }
+  },
+  "required": [
+    "schema_version",
+    "cases"
+  ]
+}

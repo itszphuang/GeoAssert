@@ -1,0 +1,866 @@
+/* Each row shares the same task-count axis, even when the sign changes. */
+#benchmark,
+#eval {
+  padding-block: clamp(48px, 5vw, 80px);
+}
+#benchmark:focus,
+#eval:focus {
+  outline: none;
+}
+.quickCompare .benchSummary {
+  margin-top: 16px;
+  max-width: 98ch;
+}
+.comparisonFilters,
+.slopeLegend,
+.slopeLegend > span {
+  display: flex;
+  align-items: center;
+}
+.comparisonFilters {
+  margin: 22px 0 16px;
+  gap: 20px;
+  justify-content: space-between;
+}
+.comparisonFilters select {
+  font-weight: 540;
+}
+.slopeLegend {
+  gap: 20px;
+  font-size: 13px;
+  color: var(--body);
+}
+.slopeLegend > span {
+  gap: 5px;
+}
+.bMark,
+.cMark {
+  display: block;
+  flex: none;
+  width: 11px;
+  height: 11px;
+}
+.bMark {
+  background: white;
+  border: 2px solid #56677d;
+  border-radius: 50%;
+}
+.cMark {
+  background: var(--pass);
+  transform: rotate(45deg);
+  border-radius: 1.5px;
+}
+.slopeLegend i {
+  margin-right: 4px;
+}
+.nineGrid .slopeAxis,
+.nineGrid .slopeCell {
+  width: 43%;
+  padding-inline: 18px;
+}
+.slopeAxis div {
+  display: flex;
+  justify-content: space-between;
+  font: 500 12px var(--mono);
+  color: var(--muted);
+}
+.slopeAxis div span:first-child {
+  transform: translateX(-50%);
+}
+.slopeAxis div span:last-child {
+  transform: translateX(50%);
+}
+.slope {
+  position: relative;
+  height: 2px;
+  background: #e0e6ed;
+}
+.slope:before {
+  content: '';
+  position: absolute;
+  inset: -10px 0;
+  background: linear-gradient(to right, #c9d2dc 1px, transparent 1px) 0 50% / 25% 54% repeat-x;
+  border-right: 1px solid #c9d2dc;
+}
+.slopeRange {
+  position: absolute;
+  top: -1px;
+  height: 4px;
+  background: #3b9884;
+  border-radius: 3px;
+}
+.slope.loss .slopeRange {
+  background: var(--fault);
+}
+.slope i {
+  position: absolute;
+  top: 50%;
+  translate: -50% -50%;
+}
+.slope.tie .bMark {
+  height: 18px;
+  width: 18px;
+}
+.slope.tie .cMark {
+  height: 8px;
+  width: 8px;
+}
+.nineGrid tbody tr {
+  position: relative;
+}
+.nineGrid tbody tr > * {
+  transition: background 0.16s ease;
+  font-variant-numeric: tabular-nums;
+}
+.nineGrid tbody tr:hover > *,
+.nineGrid tbody tr:focus-within > * {
+  background: #f1f5f7;
+}
+.nineGrid tbody tr.activeRow > * {
+  background: #e9f6f1;
+}
+.nineGrid tbody .activeRow th {
+  box-shadow: inset 3px 0 var(--pass);
+}
+.nineGrid a {
+  text-align: left;
+  width: 100%;
+  justify-content: space-between;
+  gap: 5px;
+  font-size: inherit;
+}
+.nineGrid a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+.nineGrid a svg {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.nineGrid :is(.activeRow, tr:hover, tr:focus-within) a svg {
+  opacity: 1;
+  color: var(--pass);
+}
+.nineGrid a[aria-current] {
+  color: #065e4c;
+  font-weight: 640;
+}
+.nineGrid .outOf {
+  font-size: 0.91em;
+  color: var(--muted);
+  font-weight: 430;
+}
+.nineGrid .scoreC,
+.nineGrid td:last-child {
+  font-weight: 630;
+}
+.nineGrid .scoreC {
+  color: var(--pass);
+}
+.nineGrid tbody tr > :first-child {
+  padding-left: 14px;
+}
+.nineGrid thead th {
+  position: static;
+}
+@media (max-width: 1020px) {
+  .nineGrid .slopeAxis,
+  .nineGrid .slopeCell {
+    width: 26%;
+    padding-inline: 14px;
+  }
+  .slopeLegend {
+    gap: 14px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 850px) {
+  .comparisonFilters {
+    margin: 16px 0 12px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .comparisonFilters select {
+    min-width: 0;
+    padding-inline: 9px;
+    font-size: 13px;
+  }
+  .slopeLegend {
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 730px) {
+  .nineGrid .slopeCell,
+  .nineGrid .slopeAxis {
+    width: 31%;
+    padding-inline: 10px;
+  }
+  .slopeAxis div {
+    font-size: 10px;
+  }
+  .slopeAxis div span:nth-child(2) {
+    display: none;
+  }
+  .slope :is(.bMark, .cMark),
+  .slopeLegend i {
+    width: 8px;
+    height: 8px;
+  }
+  .slope .bMark {
+    border-width: 1.5px;
+  }
+  .slope.tie .bMark {
+    width: 13px;
+    height: 13px;
+  }
+  .slope.tie .cMark {
+    width: 6px;
+    height: 6px;
+  }
+  .slopeRange {
+    height: 3px;
+    top: -0.5px;
+  }
+  .slopeLegend {
+    font-size: 12px;
+    column-gap: 14px;
+    row-gap: 4px;
+  }
+  .slopeLegend i {
+    margin-right: 1px;
+  }
+  .nineGrid tbody tr > :first-child,
+  .nineGrid tr > :first-child {
+    padding-left: 9px;
+  }
+  .comparisonFooter {
+    gap: 2px;
+  }
+  .comparisonFooter .textLink {
+    font-size: 13px;
+  }
+  #benchmark,
+  #eval {
+    padding-block: 36px;
+  }
+}
+@media (max-width: 520px) {
+  .comparisonFilters select {
+    width: 100%;
+  }
+  .quickCompare .benchHead {
+    gap: 12px;
+  }
+  .quickCompare .benchSummary {
+    font-size: 14px;
+  }
+  .quickCompare .benchHead a.benchCta {
+    font-size: 13px;
+    min-height: 42px;
+  }
+  .nineGrid a {
+    text-wrap: balance;
+  }
+}
+@media (max-width: 365px) {
+  .slopeLegend {
+    column-gap: 9px;
+    font-size: 11px;
+  }
+  .comparisonFilters select {
+    font-size: 12px;
+  }
+}
+
+/* One column per task, shared by all five first-run policies. */
+.matrixPending {
+  min-height: 360px;
+}
+
+.modelTitle {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  min-width: 0;
+}
+.modelTitle .modelId {
+  font: 400 12px/1.5 var(--mono);
+  color: var(--muted);
+  margin: 0;
+}
+.modelTitle .modelId span {
+  font-family: Inter, Arial, sans-serif;
+  white-space: nowrap;
+}
+.modelResults .metrics {
+  display: flex;
+  margin: 0 0 24px;
+  border-top: none;
+  padding-block: 25px 22px;
+}
+.modelResults .metrics div {
+  flex: 1;
+  min-width: 0;
+}
+.modelResults .metrics dd {
+  font-size: clamp(32px, 2.9vw, 42px);
+}
+.modelResults .metrics dt {
+  font-size: 14px;
+}
+.recordFootnote {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.recordFootnote span::after {
+  content: ' ·';
+  margin-left: 3px;
+}
+.recordFootnote a {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 44px;
+  text-decoration: none;
+  font-size: inherit;
+  color: inherit;
+}
+.recordFootnote a:is(:hover, :focus-visible) {
+  color: var(--pass);
+  text-decoration: underline;
+}
+.recordFootnote a svg {
+  width: 14px;
+  height: 14px;
+}
+@media (max-width: 740px) {
+  .modelTitle {
+    display: grid;
+  }
+  .modelTitle .modelId {
+    font-size: 11.5px;
+    letter-spacing: -0.018em;
+  }
+  .modelResults .metrics {
+    padding-block: 18px 16px;
+  }
+  .modelResults .metrics dd {
+    font-size: clamp(25px, 7.6vw, 32px);
+  }
+  .modelResults .metrics dt {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .recordFootnote {
+    font-size: 12px;
+    gap: 0 3px;
+  }
+  .recordFootnote span::after {
+    margin-left: 1px;
+  }
+  .comparisonFooter {
+    margin-top: 5px;
+  }
+}
+@media (max-width: 365px) {
+  .recordFootnote {
+    font-size: 11px;
+  }
+  .recordFootnote a svg {
+    width: 12px;
+  }
+}
+.matrixTitle,
+.outcomeLegend,
+.outcomeLegend span,
+.taskPages,
+.taskComparison,
+.taskComparison span,
+.taskMore,
+.pairSummary {
+  display: flex;
+  align-items: center;
+}
+.matrixTitle {
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.matrixTitle h3 {
+  font-size: 18px;
+}
+.outcomeLegend {
+  gap: 16px;
+  color: var(--body);
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.outcomeLegend span,
+.taskComparison span,
+.taskMore {
+  gap: 7px;
+}
+.tile {
+  display: block;
+  flex-shrink: 0;
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  position: relative;
+}
+.tile.correct {
+  background: #10745e;
+}
+.tile.incorrect {
+  background: #fceddf;
+  border: 1px solid #c38c64;
+}
+.tile.incorrect::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: 70%;
+  width: 1.5px;
+  transform: translate(-50%, -50%) rotate(34deg);
+  background: #9e3b19;
+  border-radius: 2px;
+}
+.tile.unresolved {
+  background: repeating-linear-gradient(135deg, #765326 0 2px, #fff9e9 2px 5px);
+  border: 1px solid #73561a;
+}
+.tile.missing {
+  border: 1px dashed #59677a;
+}
+.taskPages {
+  margin-left: auto;
+  gap: 8px;
+  font: 12px var(--mono);
+}
+.taskPages button {
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  background: #fff;
+}
+.matrixGrid {
+  --row: 36px;
+  --cell: 24px;
+  --head: 34px;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) 15%;
+  gap: 20px;
+  background: white;
+  padding: 14px 22px 18px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+}
+.matrixGrid[data-density='72'] {
+  --cell: 17px;
+}
+.armNames > div,
+.matrixScores .bar {
+  height: var(--row);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+}
+.armNames > div {
+  color: var(--body);
+  font-weight: 530;
+}
+.armNames b {
+  font: 600 13px var(--mono);
+  color: var(--ink);
+}
+.armNames .compactArm {
+  display: none;
+}
+.armNames > div:nth-child(4),
+.armNames > div:nth-child(4) b {
+  color: var(--pass);
+  font-weight: 660;
+}
+.matrixGrid :is(.armNames, .matrixScores) > div:first-child,
+.blockName {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 530;
+  display: flex;
+  align-items: center;
+  height: var(--head);
+}
+.matrixGrid .matrixScores > div:first-child {
+  justify-content: flex-end;
+}
+.blockName {
+  gap: 8px;
+  justify-content: center;
+  white-space: nowrap;
+}
+.blockName span:first-child {
+  font: 500 12px var(--mono);
+}
+.matrixGrid[data-density='72'] .blockName span:last-child {
+  display: none;
+}
+.matrixColumns,
+.taskCells {
+  display: flex;
+}
+.matrixColumns {
+  gap: 12px;
+}
+.taskBlock {
+  flex: 1;
+  min-width: 0;
+}
+.taskCells button {
+  position: relative;
+  width: calc(100% / 12);
+  min-width: 0;
+  padding: 0 1.5px;
+  display: grid;
+  grid-template-rows: repeat(5, var(--row));
+  gap: 0;
+  align-items: center;
+  justify-content: stretch;
+  border-radius: 4px;
+}
+.taskCells button[data-active='true'] {
+  outline: 2px solid var(--ink);
+  outline-offset: 0;
+  z-index: 1;
+  background: #f0f6f4;
+}
+.taskCells button:focus-visible {
+  outline-color: #2357bc;
+  outline-width: 3px;
+  z-index: 2;
+}
+.taskCells .tile {
+  width: 100%;
+  height: var(--cell);
+  border-radius: 3px;
+}
+.taskCells {
+  padding-bottom: 16px;
+}
+.taskCells button:is(:first-child, :nth-child(4n))::after {
+  content: attr(data-tick);
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 3px);
+  transform: translateX(-50%);
+  font: 500 10px/1 var(--mono);
+  color: var(--muted);
+  pointer-events: none;
+}
+.taskCells button[data-active='true']::after {
+  color: var(--ink);
+  font-weight: 700;
+}
+.taskCells button:hover:not(:disabled) {
+  background: #dce6ec;
+}
+.matrixScores .bar {
+  justify-content: space-between;
+  min-height: 0;
+  margin: 0;
+}
+.matrixScores .bar strong {
+  font-size: 13px;
+  white-space: nowrap;
+  min-width: 4.5ch;
+}
+.matrixScores .track {
+  height: 7px;
+  flex: 1;
+  border-radius: 4px;
+  background: #e8edf1;
+}
+.matrixScores .track > div {
+  border-radius: inherit;
+}
+.matrixGrid[data-density='72'] .taskCells button {
+  padding: 0 0.8px;
+}
+.taskDetails {
+  border-bottom: 1px solid var(--rule);
+}
+.matrixInspector {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 54px;
+  font-size: 14px;
+  padding: 6px 0;
+}
+.matrixInspector select {
+  background-color: transparent;
+  max-width: 46%;
+  border-color: transparent;
+  font-weight: 560;
+  padding-left: 5px;
+}
+.matrixInspector select:is(:hover, :focus-visible) {
+  border-color: var(--control);
+  background: white;
+}
+.taskComparison {
+  margin-left: auto;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--body);
+}
+.taskMore {
+  font-weight: 560;
+  margin-left: 20px;
+}
+.matrixInspector .taskMore {
+  padding-inline: 5px;
+}
+.matrixInspector .taskMore:hover:not(:disabled) {
+  background: white;
+}
+.taskMore[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.taskDetails p {
+  font-size: 14px;
+  margin-block: 6px 18px;
+  max-width: 95ch;
+}
+.taskDetails dl {
+  margin-bottom: 16px;
+}
+.taskDetails dl > div,
+.taskDetails dd {
+  display: grid;
+  align-items: start;
+  gap: 10px;
+}
+.taskDetails dl > div {
+  padding: 10px 0;
+  grid-template-columns: 205px 1fr;
+  border-top: 1px solid var(--rule);
+  font-size: 13px;
+}
+.taskDetails dt {
+  font-weight: 580;
+}
+.taskDetails dd {
+  grid-template-columns: 100px 105px minmax(0, 1fr);
+  color: var(--body);
+  overflow-wrap: anywhere;
+}
+.pairSummary {
+  gap: 12px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.pairSummary div {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.pairSummary h3 {
+  font-size: 16px;
+  color: var(--pass);
+}
+.pairSummary .pairedCounts {
+  font-weight: 590;
+  color: var(--ink);
+  font-size: 15px;
+}
+.pairSummary .textLink {
+  font-size: 13px;
+  margin-left: auto;
+}
+
+@media (max-width: 1119px) {
+  .matrixGrid {
+    grid-template-columns: 179px minmax(0, 1fr) 70px;
+    gap: 12px;
+    padding: 10px 16px 13px;
+  }
+  .matrixScores .bar {
+    justify-content: flex-end;
+  }
+  .matrixScores .track {
+    display: none;
+  }
+  .blockName span:last-child {
+    display: none;
+  }
+  .pairSummary {
+    gap: 8px 18px;
+  }
+}
+@media (max-width: 740px) {
+  .matrixGrid {
+    grid-template-columns: 88px minmax(0, 1fr) 42px;
+    gap: 8px;
+    padding: 8px;
+    --head: 28px;
+    --cell: 18px;
+    --row: 29px;
+  }
+  .matrixColumns {
+    gap: 6px;
+  }
+  .matrixTitle {
+    gap: 8px 15px;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .matrixTitle h3 {
+    font-size: 16px;
+  }
+  .matrixTitle .outcomeLegend {
+    font-size: 12px;
+    gap: 8px 12px;
+    order: 3;
+    width: 100%;
+    margin: 3px 0 7px;
+  }
+  .taskPages {
+    gap: 6px;
+    font-size: 11px;
+  }
+  .taskPages button {
+    width: 36px;
+  }
+  .taskPages button svg {
+    width: 16px;
+  }
+  .armNames > div {
+    gap: 5px;
+    font-size: 11.5px;
+  }
+  .armNames b {
+    font-size: 11.5px;
+  }
+  .armNames > div span:not(.compactArm) {
+    display: none;
+  }
+  .armNames .compactArm {
+    display: inline;
+  }
+  .matrixScores .bar strong {
+    font-size: 12px;
+  }
+  .taskCells button {
+    padding: 0 1px;
+  }
+  .taskCells .tile {
+    border-radius: 2px;
+  }
+  .taskCells button[data-active='true'] {
+    outline-width: 1.5px;
+  }
+  .matrixInspector {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px 4px;
+    padding-block: 12px;
+  }
+  .matrixInspector select {
+    grid-column: 1/-1;
+    max-width: 100%;
+    width: 100%;
+    font-size: 13px;
+    background-color: white;
+    border-color: var(--rule);
+  }
+  .taskComparison {
+    margin: 0;
+    font-size: 12px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .taskMore {
+    font-size: 12px;
+    gap: 3px;
+    margin: 0;
+  }
+  .taskDetails dl > div {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .taskDetails dd {
+    grid-template-columns: auto auto 1fr;
+  }
+  .pairSummary {
+    display: grid;
+    gap: 6px;
+  }
+  .pairSummary .textLink {
+    margin-left: 0;
+    justify-self: start;
+  }
+  .modelResults .metrics {
+    margin-bottom: 17px;
+  }
+}
+@media (max-width: 365px) {
+  .matrixGrid {
+    grid-template-columns: 76px minmax(0, 1fr) 40px;
+    gap: 6px;
+    padding: 6px;
+  }
+  .armNames > div {
+    font-size: 11px;
+    line-height: 1.1;
+  }
+  .matrixTitle h3 {
+    font-size: 15px;
+  }
+  .matrixTitle {
+    column-gap: 7px;
+  }
+  .taskComparison {
+    display: grid;
+    gap: 6px;
+  }
+  .pairSummary div {
+    gap: 8px;
+  }
+  .pairSummary .pairedCounts {
+    font-size: 13px;
+  }
+}
+@media (forced-colors: active) {
+  .tile.correct,
+  .cMark,
+  .slopeRange {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+  .tile.incorrect {
+    border: 1px solid CanvasText;
+  }
+  .tile.incorrect::after {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+  .tile.unresolved {
+    border: 2px dotted CanvasText;
+  }
+  .bMark {
+    border-color: CanvasText;
+  }
+}

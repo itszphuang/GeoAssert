@@ -1,0 +1,105 @@
+{
+  "reviewed": "2027-01-01T00:53:00+08:00",
+  "unit": "integer 1e-9 native currency per token",
+  "time_band": "UTC+8 weekdays 09–12, 14–18 except statutory holidays. Peak reserved. Half price off peak for the two flagged models only.",
+  "scope": "Standard short input including reasoning in output. Implicit reads, default 30m writes. No explicit caches or tools. Beijing mainland endpoints. 16,384 input guard below all upper bands.",
+  "sources": [
+    "https://developers.openai.com/api/docs/pricing",
+    "https://developers.openai.com/api/docs/guides/prompt-caching",
+    "https://help.aliyun.com/zh/model-studio/model-pricing",
+    "https://help.aliyun.com/zh/model-studio/deepseek-v4-1-flash",
+    "https://help.aliyun.com/zh/model-studio/deepseek-v4-pro",
+    "https://help.aliyun.com/zh/model-studio/qwen3-8-flash",
+    "https://help.aliyun.com/zh/model-studio/qwen4-max",
+    "https://help.aliyun.com/zh/model-studio/model-routing",
+    "https://help.aliyun.com/zh/model-studio/glm-5-4",
+    "https://help.aliyun.com/zh/model-studio/kimi-k3-1-pro",
+    "https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions",
+    "https://help.aliyun.com/zh/model-studio/deep-thinking",
+    "https://help.aliyun.com/zh/model-studio/context-cache",
+    "https://www.gov.cn/zhengce/content/202611/content_7085101.htm"
+  ],
+  "models": {
+    "gpt-6-luna": {
+      "currency": "USD",
+      "input": 100,
+      "output": 500,
+      "hit": 10,
+      "write": 125,
+      "max_write": 250,
+      "peak": false
+    },
+    "gpt-6.2-sol": {
+      "currency": "USD",
+      "input": 2000,
+      "output": 10000,
+      "hit": 100,
+      "write": 2500,
+      "max_write": 5000,
+      "peak": false
+    },
+    "gpt-6.3-astra": {
+      "currency": "USD",
+      "input": 8000,
+      "output": 40000,
+      "hit": 400,
+      "write": 10000,
+      "max_write": 20000,
+      "peak": false
+    },
+    "deepseek-v4.1-flash-1214": {
+      "currency": "CNY",
+      "input": 2000,
+      "output": 8000,
+      "hit": 40,
+      "write": 2000,
+      "max_write": 2000,
+      "peak": true
+    },
+    "deepseek-v4-pro-0813": {
+      "currency": "CNY",
+      "input": 9000,
+      "output": 27000,
+      "hit": 900,
+      "write": 9000,
+      "max_write": 9000,
+      "peak": true
+    },
+    "qwen3.8-flash": {
+      "currency": "CNY",
+      "input": 800,
+      "output": 2700,
+      "hit": 100,
+      "write": 800,
+      "max_write": 800,
+      "peak": false
+    },
+    "qwen4-max": {
+      "currency": "CNY",
+      "input": 10000,
+      "output": 30000,
+      "hit": 500,
+      "write": 10000,
+      "max_write": 10000,
+      "peak": false
+    },
+    "glm-5.4": {
+      "currency": "CNY",
+      "input": 8000,
+      "output": 28000,
+      "hit": 2000,
+      "write": 8000,
+      "max_write": 8000,
+      "peak": false
+    },
+    "kimi-k3.1-pro": {
+      "currency": "CNY",
+      "input": 13000,
+      "output": 68000,
+      "hit": 1300,
+      "write": 13000,
+      "max_write": 13000,
+      "peak": false
+    }
+  }
+}

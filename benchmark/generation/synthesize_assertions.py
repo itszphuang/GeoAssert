@@ -81,12 +81,13 @@ def _scope_text(scope: int | None) -> str:
 # =====================================================================
 
 def _do_probe(code: str, step_timeout: float, symmetry: bool, planes) -> dict:
-    snaps = execute_steps(split_steps(code), timeout=step_timeout)
+    report = check(code, "", timeout=step_timeout)
+    snaps = report.snapshots
     steps = [{"index": s.step.index, "label": s.step.label, "ok": s.ok,
               "props": _props_to_dict(s.props)} for s in snaps]
     sym, sym_status = None, "skipped"
     if symmetry:
-        final = next((s for s in reversed(snaps) if s.ok and s.shape is not None), None)
+        final = report.terminal if report.terminal and report.terminal.ok else None
         if final is None:
             sym_status = "no_shape"
         else:
@@ -98,7 +99,8 @@ def _do_probe(code: str, step_timeout: float, symmetry: bool, planes) -> dict:
                 except Exception:  # noqa: BLE001 - retain results from other planes
                     sym[plane] = None
                     sym_status = "error"
-    return {"steps": steps, "symmetry": sym, "sym_status": sym_status}
+    return {"steps": steps, "symmetry": sym, "sym_status": sym_status,
+            "terminal": _props_to_dict(report.terminal.props) if report.terminal.ok else None}
 
 
 def _do_check(code: str, cot: str, timeout: float) -> dict:
@@ -179,6 +181,7 @@ class ProbeResult:
     steps: list
     symmetry: dict | None
     sym_status: str
+    terminal: dict | None = None
 
     def solid_steps(self) -> list:
         return [s for s in self.steps if s.ok and s.props is not None]
@@ -191,7 +194,7 @@ class ProbeResult:
 
 def _probe_from_data(data: dict) -> ProbeResult:
     steps = [StepProbe(s["index"], s["label"], s["ok"], s["props"]) for s in data["steps"]]
-    return ProbeResult(steps, data.get("symmetry"), data.get("sym_status", "skipped"))
+    return ProbeResult(steps, data.get("symmetry"), data.get("sym_status", "skipped"), data.get("terminal"))
 
 
 def run_probe_worker(code: str, *, step_timeout: float = DEFAULT_STEP_TIMEOUT,
@@ -276,8 +279,8 @@ def synthesize_from_probe(probe: ProbeResult,
         prev = by_index.get(sp.index - 1)
         asserts += _emit_step(sp.index, sp.props, prev.props if prev else None,
                               tol_pct=tol_pct)
-    if solids:
-        asserts += _emit_final(solids[-1].props, probe.symmetry)
+    if probe.terminal:
+        asserts += _emit_final(probe.terminal, probe.symmetry)
     return asserts
 
 
@@ -363,6 +366,7 @@ def smoke(*, symmetry: bool = True) -> None:
         "vertex_count": 8, "edge_count": 12, "face_count": 6, "shell_count": 1,
         "solid_count": 1, "loop_count": 6, "genus": 0, "is_valid": True})],
         symmetry=None, sym_status="skipped")
+    fake.terminal = fake.steps[0].props
     cot0 = render_cot(synthesize_from_probe(fake))
     assert "@assert step=1 face_count=6" in cot0
     assert "@assert step=1 through_holes=0" in cot0

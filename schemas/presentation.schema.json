@@ -1,0 +1,480 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PresentationIndex",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "presentation_version": {
+      "const": "2.1"
+    },
+    "default_collection": {
+      "const": "v21"
+    },
+    "collections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/ReplayCollection"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "film": {
+      "$ref": "#/definitions/Film"
+    }
+  },
+  "required": [
+    "presentation_version",
+    "default_collection",
+    "collections",
+    "film"
+  ],
+  "definitions": {
+    "Station": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "round": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "step_index": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "check_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,96}$"
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "step",
+            "final",
+            "unmapped"
+          ]
+        },
+        "layer": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "section",
+            "tool",
+            "plane"
+          ]
+        },
+        "operation_check": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,96}$"
+        }
+      },
+      "required": [
+        "round",
+        "step_index",
+        "check_id",
+        "scope",
+        "layer"
+      ]
+    },
+    "Section": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "round": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scope": {
+          "const": "final"
+        },
+        "check_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,96}$"
+        },
+        "point": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "normal": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "camera": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "probe": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 7,
+          "maxItems": 7
+        },
+        "brep_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "residual_mm3": {
+          "type": "number",
+          "minimum": 0
+        },
+        "mesh_url": {
+          "type": "string",
+          "pattern": "^(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\\.(?:glb|json|webp|step)$"
+        },
+        "edges_url": {
+          "type": "string",
+          "pattern": "^(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\\.(?:glb|json|webp|step)$"
+        },
+        "outline_url": {
+          "type": "string",
+          "pattern": "^(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\\.(?:glb|json|webp|step)$"
+        },
+        "image_url": {
+          "type": "string",
+          "pattern": "^(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\\.(?:glb|json|webp|step)$"
+        },
+        "residual_url": {
+          "type": "string",
+          "pattern": "^(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\\.(?:glb|json|webp|step)$"
+        },
+        "visible_url": {
+          "type": "string",
+          "pattern": "^(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\\.(?:glb|json|webp|step)$"
+        }
+      },
+      "required": [
+        "round",
+        "scope",
+        "check_id",
+        "point",
+        "normal",
+        "camera",
+        "probe",
+        "brep_sha256",
+        "residual_mm3",
+        "mesh_url",
+        "edges_url",
+        "outline_url",
+        "image_url"
+      ]
+    },
+    "StationCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,96}$"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "port",
+            "cutters",
+            "blend",
+            "pin",
+            "pitch",
+            "mirror"
+          ]
+        },
+        "trace_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "station": {
+          "$ref": "#/definitions/Station"
+        },
+        "camera": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "stills": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "round": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "diagnostic_step": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "image_url": {
+                "type": "string",
+                "pattern": "^(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\\.(?:glb|json|webp|step)$"
+              }
+            },
+            "required": [
+              "round",
+              "diagnostic_step",
+              "image_url"
+            ]
+          }
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Section"
+          }
+        },
+        "gap": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "round": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "step_index": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "before_url": {
+              "type": "string",
+              "pattern": "^(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\\.(?:glb|json|webp|step)$"
+            },
+            "after_url": {
+              "type": "string",
+              "pattern": "^(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\\.(?:glb|json|webp|step)$"
+            }
+          },
+          "required": [
+            "round",
+            "step_index",
+            "before_url",
+            "after_url"
+          ]
+        }
+      },
+      "required": [
+        "case_id",
+        "role",
+        "trace_sha256",
+        "station",
+        "camera",
+        "stills",
+        "sections"
+      ]
+    },
+    "ReplayCollection": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "collection_id": {
+          "type": "string",
+          "enum": [
+            "v21",
+            "recorded",
+            "scripted"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "scripted",
+            "recorded"
+          ]
+        },
+        "manifest_url": {
+          "type": "string",
+          "pattern": "^(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\\.(?:glb|json|webp|step)$"
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/StationCase"
+          },
+          "minItems": 6,
+          "maxItems": 6
+        }
+      },
+      "required": [
+        "collection_id",
+        "label",
+        "mode",
+        "manifest_url",
+        "manifest_sha256",
+        "cases"
+      ]
+    },
+    "Film": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "collection_id": {
+          "const": "v21"
+        },
+        "case_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,96}$"
+        },
+        "check_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,96}$"
+        },
+        "scope": {
+          "const": "final"
+        },
+        "unit": {
+          "const": "mm\u00b3"
+        },
+        "probe": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 7,
+          "maxItems": 7
+        },
+        "initial": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rejected": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "parent": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "selected": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "before": {
+          "type": "number"
+        },
+        "after": {
+          "type": "number"
+        },
+        "required": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "passed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "verdict": {
+          "const": "PASS"
+        },
+        "patch": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "trace_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "fps": {
+          "const": 60
+        },
+        "frames": {
+          "const": 840
+        },
+        "cues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "start": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "end": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "caption": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "start",
+              "end",
+              "caption"
+            ]
+          },
+          "minItems": 5,
+          "maxItems": 5
+        }
+      },
+      "required": [
+        "collection_id",
+        "case_id",
+        "check_id",
+        "scope",
+        "unit",
+        "probe",
+        "initial",
+        "rejected",
+        "parent",
+        "selected",
+        "before",
+        "after",
+        "required",
+        "passed",
+        "verdict",
+        "patch",
+        "trace_sha256",
+        "fps",
+        "frames",
+        "cues"
+      ]
+    }
+  }
+}

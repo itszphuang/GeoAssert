@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/hechuxielianli/GeoAssert/benchmark/metadata/generated-sample.schema.json",
+  "$id": "https://github.com/itszphuang/GeoAssert/benchmark/metadata/generated-sample.schema.json",
   "title": "GeoAssert controlled-mutation sample",
   "type": "object",
   "required": [

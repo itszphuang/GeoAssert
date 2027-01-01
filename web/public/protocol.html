@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Benchmark protocol &amp; reproduction | GeoAssert</title>
+    <link rel="icon" type="image/svg+xml" href="cube.svg" />
+    <style>
+      :root {
+        font:
+          17px/1.6 system-ui,
+          sans-serif;
+        color: #161a1f;
+        background: white;
+      }
+      body {
+        width: min(728px, 100% - 40px);
+        margin: 0 auto;
+        padding-block: 32px 52px;
+      }
+      nav,
+      footer {
+        display: flex;
+        gap: 12px 24px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      nav {
+        justify-content: space-between;
+      }
+      footer {
+        margin-top: 44px;
+        border-top: 1px solid #dce2e8;
+        padding-top: 20px;
+      }
+      a {
+        color: #075b49;
+        text-underline-offset: 4px;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+      }
+      a:focus-visible {
+        outline: 3px solid #161a1f;
+        outline-offset: 3px;
+      }
+      h1,
+      h2 {
+        line-height: 1.15;
+        margin: 48px 0 16px;
+        letter-spacing: -0.035em;
+        font-weight: 620;
+      }
+      h1 {
+        font-size: clamp(34px, 6vw, 54px);
+      }
+      h2 {
+        font-size: clamp(25px, 4vw, 32px);
+      }
+      p,
+      li {
+        color: #4a5460;
+      }
+      b,
+      strong {
+        color: #161a1f;
+      }
+      li {
+        margin: 10px 0;
+      }
+      code {
+        font: 14px/1.55 monospace;
+        color: #161a1f;
+        overflow-wrap: anywhere;
+      }
+      pre {
+        padding: 18px;
+        background: #f5f7f9;
+        border-radius: 8px;
+        white-space: pre-wrap;
+      }
+      h2 {
+        scroll-margin-top: 24px;
+      }
+      a {
+        overflow-wrap: anywhere;
+      }
+      section {
+        padding-block: 10px;
+        border-top: 1px solid #dce2e8;
+      }
+      section a {
+        margin-right: 20px;
+      }
+      small {
+        color: #4a5460;
+      }
+    </style>
+  </head>
+  <body>
+    <nav><a href="./">← GeoAssert</a><a href="benchmark.html">Nine-model benchmark</a></nav>
+    <main>
+      <h1>Nine-model repair benchmark</h1>
+      <p>
+        <code>paired-nine-1</code> compares five policies on the same 72 constructed CAD programs per model.
+        The first run has 3,240 positions. Two extra C runs on 12 fixed tasks per model add 216 records.
+        Results count complete terminal solids. Repeats measure stability separately.
+      </p>
+      <section>
+        <a href="benchmark.html">Explore the results</a>
+        <a href="benchmark/v2/protocol.json">Public protocol</a>
+        <a href="benchmark/v2/index.json">Verified summary</a>
+        <a href="#install">Install &amp; reproduce</a>
+        <a href="#historical">Historical evaluation</a>
+      </section>
+      <p>
+        The 24 standard tasks include six correct controls. Of 36 complex faults, 33 programs execute silently
+        with wrong geometry. Another 12 correct starts face deliberately conflicting checks. These
+        constructions cannot estimate natural generation accuracy or the prevalence of false alarms. Gallery
+        and pilot examples are excluded.
+      </p>
+      <h2>How the agent chooses a program</h2>
+      <ol type="A">
+        <li><b>Initial program.</b> Deliver R0 unchanged.</li>
+        <li><b>Execution-only repair.</b> Respond to execution errors until the first normal completion.</li>
+        <li>
+          <b>GeoAssert full.</b> Use visible measurements, locked checks, a guard against lost evidence,
+          rollback and stagnation detection.
+        </li>
+        <li><b>Without contract lock.</b> Allow revisions and record changes to the contract.</li>
+        <li><b>Without rollback.</b> Deliver the latest attempt under the locked contract.</li>
+      </ol>
+      <p>
+        The scorer runs after selected programs are sealed by hash. A separate process re-executes the
+        designated program and checks dimensions, volume and applicable point probes in a fresh container. The
+        agent cannot see these scores. Both the verifier and scorer use OCCT. Finite measurements can miss
+        other defects.
+      </p>
+      <p>
+        Correctness uses all planned programs. Signals count failed R0 checks for the geometry-aware arms.
+        False alarms use correct controls. Repairs and regressions use the initially incorrect and correct
+        cohorts respectively. A and B have no geometric detector. Their visible measurements were computed
+        offline. Missing and unresolved cases stay separate. A zero denominator is unavailable.
+      </p>
+      <p>
+        Edits include rejected attempts. Deletion, optionalization and widening a tolerance count as
+        weakening. A changed target is recorded separately. Paired wins, losses and ties compare selected
+        programs by independent correctness. Unknown scores remain unresolved.
+      </p>
+
+      <p id="limitations">
+        The four unresolved outcomes are E runs without a final delivery. Five unconfirmed charges retain
+        reservations. Sol and Astra each have an unconfirmed R08-C request, so both complex-task means are
+        N/A. No ranking is reported. Independent samples do not establish the isolated effect of contract
+        locking or rollback.
+      </p>
+      <h2>What the public evidence supports</h2>
+      <p>
+        Public data v2 exposes de-identified usage and tariff bands. The source verifier recomputes charges,
+        checks saved terminal measurements, and reconciles decisions and totals against the release
+        commitments. Re-executing every repair requires the original host-only patch journals. A visible pass
+        can disagree with an independent terminal test.
+      </p>
+      <h2 id="install">Install and reproduce</h2>
+      <p>
+        Use Python 3.11 in a fresh virtual environment. Choose one installation path. These examples refer to
+        local 0.3.0 candidate files. Replay and the fixed mock need no model credentials.
+      </p>
+      <h3>Prebuilt wheel</h3>
+      <p>From the directory holding the wheel, install its Studio extra. The JavaScript is already built.</p>
+      <pre><code>python -m pip install "geoassert-0.3.0-py3-none-any.whl[studio]"
+geoassert studio</code></pre>
+      <h3>Fresh Git checkout</h3>
+      <p>At the root of a checkout containing this candidate, use Node 22.12 or later.</p>
+      <pre><code>python -m pip install -e ".[studio]"
+cd web
+npm ci
+npm run local
+cd ..
+geoassert studio</code></pre>
+      <h3>Built source archive</h3>
+      <pre><code>tar -xzf geoassert-0.3.0.tar.gz
+cd geoassert-0.3.0
+python -m pip install ".[studio]"
+geoassert studio</code></pre>
+      <p>
+        Open the printed loopback address. For the built-in plate only, use
+        <code>geoassert studio --enable-mock</code>.
+      </p>
+      <h3>Offline checks</h3>
+      <p>
+        Run the first command in any installed environment. The other two require the checkout or extracted
+        source archive and run from its root.
+      </p>
+      <pre><code>geoassert eval --batch paired-nine-1
+python eval/run_nine.py --verify
+python eval/run_mini_eval.py --verify</code></pre>
+      <h2>What a pass means</h2>
+      <p>
+        The complete program must finish, its designated <code>result</code> must hold valid, nonempty solid
+        geometry and every required check must pass. At least one required check is necessary. A skipped
+        requirement prevents a pass. An earlier solid can explain an execution failure but cannot become the
+        terminal output.
+      </p>
+      <h2>Reading the blocked port</h2>
+      <p>
+        The default six parts are labeled Scripted Repair. Recorded Model Repair identifies the earlier Astra
+        examples. A separate worker runs the complete program. A modeling step runs only the cumulative prefix
+        through its mapped operation. The code view uses UTF-8 byte offsets from the Python syntax tree.
+      </p>
+      <p>
+        In the hydraulic manifold, the full-length cylinder runs from (24, 0, 0) to (24, 0, 40) mm with radius
+        8.95 mm. The XZ section shows the intersection with stock in orange. Hatching marks its cut face. The
+        independent terminal runs measure 5,944.56 mm³ at R0 and 0 mm³ at R2. The value at the drilling step
+        precedes the cross-gallery cut and has a different scope.
+      </p>
+      <p>
+        <a
+          href="./#studio?collection=v21&amp;case=hydraulic_manifold&amp;r=0&amp;s=-1&amp;check=C01&amp;tab=Source"
+          >Open the terminal clearance</a
+        >
+      </p>
+      <p>
+        Clearance checks measure stock in a required void. Material checks measure missing stock in a required
+        wall. Genus counts handles and cannot locate a bore. Symmetry uses the 98th percentile of 1,500 seeded
+        reflected samples relative to the bounding diagonal. Connectivity includes touching solids. Mesh
+        closure and solid validity are separate observations.
+      </p>
+      <h2 id="historical">Historical · paired-2.1</h2>
+      <p>
+        GPT-6.2 Sol and DeepSeek V4.1 Flash started with the same 24 programs, four per engineering family.
+        The set includes six correct controls, twelve silent defects and six execution errors. It excludes the
+        gallery. The same five policies applied, with up to three repair attempts. In this batch detection
+        uses the twelve executable faults. A and B received no geometry feedback.
+      </p>
+      <p>
+        Independent tests found 12/24 correct final programs under B for each model. Under C, Sol reached
+        24/24 and Flash 23/24. The corresponding repair counts among 18 faulty starts were 6/18 for B and
+        18/18 and 17/18 for C. These historical records are separate from the nine-model rerun.
+      </p>
+      <h3>First paired evaluation</h3>
+      <p><a href="./#eval?batch=paired-2.1">Review the two-model archive</a></p>
+      <p>
+        There are 240 delivery records and 125 model requests. Estimates use each provider’s own currency
+        before credits. Sol accounts for 60 requests and Flash for 65.
+      </p>
+      <section>
+        <strong>GPT-6.2 Sol</strong><br /><a href="traces/mini_eval.json">Summary</a
+        ><a href="traces/records_sol.json">120 delivery records</a>
+      </section>
+      <section>
+        <strong>DeepSeek V4.1 Flash</strong><br /><a href="traces/mini_eval_flash.json">Summary</a
+        ><a href="traces/records_flash.json">120 delivery records</a>
+      </section>
+      <p>
+        From a built source distribution with the development dependencies installed, reconcile the released
+        counts offline.
+      </p>
+      <pre><code>python eval/run_mini_eval.py --verify</code></pre>
+      <p>For a local replay from the same directory, use Python 3.11 with the Studio extra installed.</p>
+      <pre><code>geoassert trace web/public/traces/v21_hydraulic_manifold.json
+geoassert studio --enable-mock</code></pre>
+      <small
+        >The optional built-in mock runs only a reviewed plate on loopback. No model key is needed.</small
+      >
+    </main>
+    <footer>
+      <a href="./#benchmark">Results</a><a href="./#eval">Model results</a><a href="LICENSE">License</a
+      ><a href="THIRD_PARTY_NOTICES.txt">Third-party notices</a>
+    </footer>
+  </body>
+</html>

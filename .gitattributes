@@ -1,4 +1,13 @@
 * text=auto eol=lf
 
+# paired-nine-1 fixes the original CRLF bytes of these two files.
+# Treat just these paths as opaque for check-in and checkout.
+eval/aggregate.py -text !eol
+src/geoassert/exporter.py -text !eol
+
 *.png binary
+*.webp binary
+*.glb binary
+*.webm binary
+*.mp4 binary
 *.svg text eol=lf

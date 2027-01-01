@@ -1,0 +1,9 @@
+# Dependency environment for the current software, independent of the benchmark lock.
+[project]
+name = "geoassert-release-environment"
+version = "0.3.0"
+requires-python = ">=3.11,<3.12"
+dependencies = ["geoassert[dev,eval,studio]==0.3.0"]
+
+[tool.uv.sources]
+geoassert = { path = "../..", editable = true }

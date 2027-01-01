@@ -1,0 +1,14 @@
+{
+  "protocol": "paired-2.0",
+  "model_version": null,
+  "temperature": 0,
+  "max_tokens": 2048,
+  "max_repairs": 3,
+  "prompt_version": "cad-v2.0",
+  "sha256": {
+    "tasks.jsonl": "0aa554fbbb5494ea481f31e3541f408458014fcf42a0f2029c0c9c8b3b87212b",
+    "scoring/requirements.json": "33035a788634f5b6ef7c8a921e084abd4250821d88e867f6892aa868929961e4",
+    "scoring/score.py": "c23c473baccef01a1c183dad1b9dcdc95fd24ef0b57c709acf2e5a868b254726",
+    "../uv.lock": "48e53dbb13a755a326480cf0c64142b88843a8a3cc2b9aeedf56254b37349ee0"
+  }
+}

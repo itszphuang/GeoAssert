@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 THIS_FILE = Path(__file__).resolve()
 from geoassert.checker import (
     GeoProps, TERMINAL_OPS, _CONTROL_FLOW, _chain_calls, _chain_root_ok,
-    execute_steps, split_steps,
+    check, split_steps,
 )
 from geoassert.constants import GEO_DIFF_REL_TOL
 
@@ -467,11 +467,8 @@ def _silence_native_stdout():
 
 
 def _final_ok_props(code: str, step_timeout: float) -> GeoProps | None:
-    snaps = execute_steps(split_steps(code), timeout=step_timeout)
-    for s in reversed(snaps):
-        if s.ok and s.props is not None:
-            return s.props
-    return None
+    report = check(code, "", timeout=step_timeout)
+    return report.terminal.props if report.terminal and report.terminal.ok else None
 
 
 def _worker_main() -> None:
@@ -788,7 +785,8 @@ def _occt_tests() -> None:
                   "a = cq.Workplane('XY').box(40, 40, 10)\n"
                   "b = cq.Workplane('XY').cylinder(30, 6)\n"
                   "a = a.cut(b)\n"
-                  "a = a.union(cq.Workplane('XY').box(10, 10, 30))\n")
+                  "a = a.union(cq.Workplane('XY').box(10, 10, 30))\n"
+                  "result = a\n")
     ro5, r5 = inject(order_gold, "reorder", seed=0)
     assert ro5 is not None and ro5.mutation["truth_steps"] == [3, 4], f"reorder: {r5}"
     print(f"  [PASS] reorder mutation: truth={ro5.mutation['truth_steps']} "

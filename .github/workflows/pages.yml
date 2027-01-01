@@ -1,0 +1,71 @@
+name: Review and optionally publish Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish this verified main-branch revision to GitHub Pages
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  acceptance:
+    uses: ./.github/workflows/ci.yml
+    with:
+      stage_pages: true
+    permissions:
+      contents: read
+
+  artifact:
+    needs: acceptance
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Retrieve only the exact verified input
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: checked-site-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/accepted
+          digest-mismatch: error
+      - name: Verify SHA, archive and all checked bytes before staging
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 tools/promote_pages.py --commit "$GITHUB_SHA" \
+            --archive "$RUNNER_TEMP/accepted/verified/geoassert-pages-0.3.0.zip" \
+            --receipt "$RUNNER_TEMP/accepted/site.json" --dest "$RUNNER_TEMP/verified-pages"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ runner.temp }}/verified-pages
+          name: pages-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 7
+
+  deploy:
+    if: inputs.publish && github.ref == 'refs/heads/main' && needs.acceptance.result == 'success' && needs.artifact.result == 'success'
+    needs: [acceptance, artifact]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - name: Use only the artifact from this SHA and acceptance run
+        id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: pages-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}

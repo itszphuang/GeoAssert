@@ -1,0 +1,20 @@
+include .gitattributes .gitignore LICENSE README.md environment.yml uv.lock
+include .github/workflows/ci.yml .github/workflows/pages.yml
+recursive-include src/geoassert/resources *
+recursive-include tests *.py
+recursive-include docs *.md
+recursive-include examples *.py
+recursive-include schemas *.py *.json
+recursive-include tools *.py
+include tools/rc-env/pyproject.toml tools/rc-env/uv.lock tools/public-files.json
+recursive-include eval *.py *.json *.jsonl
+include eval/nine/history/sandbox.py.txt
+include benchmark/README.md experiments/README.md
+recursive-include benchmark/generation *.py
+recursive-include benchmark/metadata *.json
+recursive-include benchmark/samples *.jsonl
+include web/approved-media.json web/package.json web/package-lock.json web/LICENSE web/THIRD_PARTY_NOTICES.txt web/vite.config.ts web/index.html web/benchmark.html web/tsconfig.json
+recursive-include web/src *.ts *.tsx *.css *.js
+recursive-include web/scripts *.mjs *.js
+recursive-include web/licenses *.txt
+recursive-include web/public *.svg *.json *.glb *.webp *.html *.js *.webm *.mp4
