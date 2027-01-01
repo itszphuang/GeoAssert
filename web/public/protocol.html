@@ -163,15 +163,16 @@
       </p>
       <h2 id="install">Install and reproduce</h2>
       <p>
-        Use Python 3.11 in a fresh virtual environment. Choose one installation path. These examples refer to
-        local 0.3.0 candidate files. Replay and the fixed mock need no model credentials.
+        Use Python 3.11 in a fresh virtual environment. Get the v0.3.0 wheel or bundled source archive from
+        GeoAssert on GitHub Releases. Check the file against <code>SHA256SUMS.txt</code> before installing.
+        Replay and the fixed mock need no model credentials.
       </p>
       <h3>Prebuilt wheel</h3>
       <p>From the directory holding the wheel, install its Studio extra. The JavaScript is already built.</p>
       <pre><code>python -m pip install "geoassert-0.3.0-py3-none-any.whl[studio]"
 geoassert studio</code></pre>
       <h3>Fresh Git checkout</h3>
-      <p>At the root of a checkout containing this candidate, use Node 22.12 or later.</p>
+      <p>Use Node 22.12 or later at the root of the v0.3.0 checkout.</p>
       <pre><code>python -m pip install -e ".[studio]"
 cd web
 npm ci

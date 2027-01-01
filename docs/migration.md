@@ -1,6 +1,6 @@
 # Public migration
 
-The public main baseline was [f802f3035285b1ad530386b8eb7a632aefb540fa](https://github.com/itszphuang/GeoAssert/commit/f802f3035285b1ad530386b8eb7a632aefb540fa). The [0.3.0 candidate](releases/0.3.0.md) packages the nine-model benchmark and three replay collections. Trace schema 2.0 and presentation 2.1 keep their own version numbers.
+The public main baseline was [f802f3035285b1ad530386b8eb7a632aefb540fa](https://github.com/itszphuang/GeoAssert/commit/f802f3035285b1ad530386b8eb7a632aefb540fa). The [0.3.0 release](releases/0.3.0.md) packages the nine-model benchmark and three replay collections. Trace schema 2.0 and presentation 2.1 keep their own version numbers.
 
 - The 0.1 import surface, two original test modules, basic example, metrics and benchmark utilities remain. The checker now delegates to typed records, AST splitting, geometry probes and worker supervision.
 - `Report.ok` requires a verified terminal contract. Empty contracts, missing mandatory evidence, trailing exceptions and selected parent-only shapes no longer pass. Benchmarks use the explicitly completed terminal, including a declared `result` in the reordering fixture.

@@ -1,12 +1,12 @@
 # Reproduction
 
-Use **Python 3.11**. Start each installation in its own empty virtual environment. The package is a local **0.3.0 candidate**. Installation needs a package index or a prepared dependency cache. The application and offline checks need no provider account, API key or exchange-rate lookup.
+Use **Python 3.11**. Start each installation in its own empty virtual environment. Use the **v0.3.0** tag or the wheel and source distribution under [GitHub Releases](https://github.com/itszphuang/GeoAssert/releases). Installation needs a package index or a prepared dependency cache. The application and offline checks need no provider account, API key or exchange-rate lookup.
 
 On Linux install the system libraries needed by OCCT, VTK and libseccomp. The [Windows and Linux workflow](../.github/workflows/ci.yml) lists the runner dependencies. Do not run generated Python through the trusted local CLI. See the [execution boundary](execution.md).
 
 ## A. Fresh Git checkout
 
-Use a checkout that contains the candidate. Its tracked sources include the schemas and checked UI data. A clone does not include `web/local-dist` or bundled Python resources. Installing the editable package alone is insufficient.
+Check out the `v0.3.0` tag for this version. Its tracked sources include the schemas and checked UI data. A clone does not include `web/local-dist` or bundled Python resources. Installing the editable package alone is insufficient.
 
 Activate a fresh environment and run the following at the repository root with Node **22.12+** and npm.
 
@@ -34,7 +34,7 @@ geoassert studio
 
 ## C. Built source distribution
 
-This archive includes the generated local UI, schemas, manifests and public evaluation evidence. Extract it before installing so the offline tools have access to the source tree.
+Use the `geoassert-0.3.0.tar.gz` asset with the published checksum. It includes the generated local UI, schemas, manifests and public evaluation evidence. GitHub’s automatic source snapshots follow the fresh checkout instructions instead. Extract it before installing so the offline tools have access to the source tree.
 
 ```sh
 tar -xzf geoassert-0.3.0.tar.gz

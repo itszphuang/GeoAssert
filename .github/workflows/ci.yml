@@ -99,13 +99,16 @@ jobs:
             ${{ runner.temp }}/audit.json
           if-no-files-found: error
           retention-days: 14
-      - name: Keep the verified Linux ZIP for the acceptance gate
+      - name: Keep the verified Linux release files and site receipt
         if: runner.os == 'Linux' && inputs.stage_pages && github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: checked-site-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/verified/geoassert-pages-0.3.0.zip
+            ${{ runner.temp }}/verified/geoassert-0.3.0-py3-none-any.whl
+            ${{ runner.temp }}/verified/geoassert-0.3.0.tar.gz
+            ${{ runner.temp }}/verified/SHA256SUMS.txt
             ${{ runner.temp }}/site.json
           compression-level: 0
           if-no-files-found: error

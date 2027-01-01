@@ -4,15 +4,16 @@
 
 GeoAssert is a Python agent that checks what a CadQuery program actually built. It maps geometric failures back to Python operations, gives the model measured feedback, and decides whether to keep or roll back each edit.
 
-[Interactive demo](#interactive-verification-studio) · [Nine-model benchmark](#nine-model-benchmark) · [Quickstart](#quickstart) · [Architecture](#agent-architecture) · [CI workflow](.github/workflows/ci.yml) · [Source](https://github.com/itszphuang/GeoAssert)
+[Interactive demo](https://itszphuang.github.io/GeoAssert/) · [Nine-model benchmark](https://itszphuang.github.io/GeoAssert/benchmark.html) · [Quickstart](#quickstart) · [Architecture](#agent-architecture) · [Downloads](https://github.com/itszphuang/GeoAssert/releases) · [Source](https://github.com/itszphuang/GeoAssert)
 
 ![Python 3.11](https://img.shields.io/badge/Python-3.11-306998)
 [![CadQuery 2.7](https://img.shields.io/badge/CadQuery-2.7-08745b)](https://cadquery.readthedocs.io/en/latest/)
+[![Offline verification](https://github.com/itszphuang/GeoAssert/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/itszphuang/GeoAssert/actions/workflows/ci.yml)
 [![MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-364152)](LICENSE)
 
 **The code runs. The port is blocked.**
 
-[![Six machined parts from the scripted repair film, with an impeller in front of the manifold](web/public/media/showreel.webp)](web/public/media/showreel.mp4)
+[![Six machined parts from the scripted repair film, with an impeller in front of the manifold](web/public/media/showreel.webp)](https://itszphuang.github.io/GeoAssert/)
 
 [Watch the 14-second scripted repair](web/public/media/showreel.mp4) · [Inspect its measured trace](web/public/traces/v21_hydraulic_manifold.json)
 
@@ -54,7 +55,7 @@ flowchart LR
 
 ## Interactive Verification Studio
 
-After [starting Studio](#quickstart), open [the local demo](http://127.0.0.1:8765/). In [the two fault comparisons](http://127.0.0.1:8765/#overview), drag across either part to compare its exterior and inspection view. For the manifold, choose **Inspect the blocked port**, then **Inspect drill · Step 9**. Compare the highlighted source with the orange cross-section. Switch to R2 and **Diff** to see why the edit branches from R0.
+Open the [interactive demo](https://itszphuang.github.io/GeoAssert/) or [start Studio locally](#quickstart). In [the two fault comparisons](https://itszphuang.github.io/GeoAssert/#overview), drag across either part to compare its exterior and inspection view. For the manifold, choose **Inspect the blocked port**, then **Inspect drill · Step 9**. Compare the highlighted source with the orange cross-section. Switch to R2 and **Diff** to see why the edit branches from R0.
 
 Studio offers the six **Scripted Repair** examples shown in the film and gallery. The benchmark excludes all six. [Archived links](docs/migration.md) still open the earlier scripted examples and the GPT-6.3 Astra replays labeled **Recorded Model Repair**.
 
@@ -73,14 +74,14 @@ cd ..
 geoassert studio
 ```
 
-**From a prebuilt wheel**, run these commands beside the local candidate file. The wheel includes the UI and all replays, so Node is unnecessary.
+**From a prebuilt wheel**, download the wheel and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/itszphuang/GeoAssert/releases). Verify the checksum, then run these commands in the download directory. The wheel includes the UI and all replays, so Node is unnecessary.
 
 ```sh
 python -m pip install "geoassert-0.3.0-py3-none-any.whl[studio]"
 geoassert studio
 ```
 
-**From the built source archive**, extract the bundled sources first.
+**From the built source archive**, use the `geoassert-0.3.0.tar.gz` attachment under Assets. GitHub’s automatic source archives require the checkout instructions above.
 
 ```sh
 tar -xzf geoassert-0.3.0.tar.gz
@@ -89,11 +90,11 @@ python -m pip install ".[studio]"
 geoassert studio
 ```
 
-For a local mock, use `geoassert studio --enable-mock`. The server accepts a fixed plate example only. See [installation and reproduction](docs/reproduction.md) for development tests and [the execution boundary](docs/execution.md) before running any Python program.
+Open [local Studio](http://127.0.0.1:8765/) after starting the server. For a local mock, use `geoassert studio --enable-mock`. The server accepts a fixed plate example only. See [installation and reproduction](docs/reproduction.md) for development tests and [the execution boundary](docs/execution.md) before running any Python program.
 
 ## Nine-model benchmark
 
-Select a model in the [comparison table](http://127.0.0.1:8765/#benchmark) to see all five strategies on the same tasks. The overview and details share one filter, starting with the 36 complex faults. Try **GPT-6 Luna → G12** to inspect a case where execution-only repair succeeded and GeoAssert Full failed. **Explore benchmark** opens the [full report](http://127.0.0.1:8765/benchmark.html) for the selected task group. Select a model to carry it into the report, where you can switch between USD and CNY.
+Select a model in the [comparison table](https://itszphuang.github.io/GeoAssert/#benchmark) to see all five strategies on the same tasks. The overview and details share one filter, starting with the 36 complex faults. Try [GPT-6 Luna → G12](https://itszphuang.github.io/GeoAssert/benchmark.html?model=gpt-6-luna&group=complex&arm=C&task=G12) to inspect a case where execution-only repair succeeded and GeoAssert Full failed. **Explore benchmark** opens the [full report](https://itszphuang.github.io/GeoAssert/benchmark.html) for the selected task group. Select a model to carry it into the report, where you can switch between USD and CNY.
 
 | Scope | Count |
 |---|---:|
@@ -134,7 +135,7 @@ python eval/run_nine.py --verify
 python eval/run_mini_eval.py --verify
 ```
 
-The [public ledger](web/public/benchmark/v2/) supports reclassifying saved measurements, repricing metered calls and recomputing counts. It omits exact request times, raw model patches and private journals. Re-executing every generated program requires those original materials. [Release notes](docs/releases/0.3.0.md) describe the candidate and the checks required before publishing.
+The [public ledger](web/public/benchmark/v2/) supports reclassifying saved measurements, repricing metered calls and recomputing counts. It omits exact request times, raw model patches and private journals. Re-executing every generated program requires those original materials. [Release notes](docs/releases/0.3.0.md) list the distribution files and verification steps.
 
 ## License & acknowledgements
 

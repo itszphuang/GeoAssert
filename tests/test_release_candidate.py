@@ -239,6 +239,11 @@ def test_provenance_and_manual_gate():
     )
     assert deploy["permissions"] == {"pages": "write", "id-token": "write"}
     assert len(deploy["steps"]) == 1 and "stage_pages" in steps[-1]["if"]
+    prefix = "${{ runner.temp }}/"
+    release_files = (*names(version()), "SHA256SUMS.txt")
+    expected = {prefix + "verified/" + f for f in release_files}
+    actual = steps[-1]["with"]["path"].splitlines()
+    assert sorted(actual) == sorted(expected | {prefix + "site.json"})
     handoff = jobs["artifact"]
     assert handoff["needs"] == "acceptance" and handoff["permissions"] == {
         "contents": "read"
